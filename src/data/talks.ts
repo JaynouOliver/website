@@ -42,7 +42,7 @@ export const talks: Talk[] = [
     roles: ["Speaker"],
     status: "upcoming",
     about: "A CNCF-hosted co-located event of KubeCon + CloudNativeCon Europe 2027, dedicated to the Model Context Protocol and AI agents.",
-    body: ["I'm speaking here in March. The session details go up once the schedule is published."],
+    body: ["I'm speaking at the 2027 edition. The session details go up once the schedule is published."],
     photos: [],
     links: [{ label: "Event page", href: "https://events.linuxfoundation.org/kubecon-cloudnativecon-europe/co-located-events/agentics-day-mcp-agents/" }],
   },

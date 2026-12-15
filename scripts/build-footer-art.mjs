@@ -12,7 +12,7 @@ if (!src) {
   process.exit(1);
 }
 const W = +wArg;
-const fades = fadeArg.split(","); // "sea": also blank blue water behind the skyline, like sky
+const fades = fadeArg.split(",");
 
 // 1. Greyscale with local contrast so details survive the line screen.
 const { data, info } = await sharp(src)
@@ -32,9 +32,7 @@ const sky = new Uint8Array(width * height);
 const isSky = (i) => {
   const r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2];
   const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  if (l > 0.72 || (b - r > 18 && l > 0.5)) return true;
-  // "sea": a hazy horizon (pale, little colour) and blue-grey water count too.
-  return fades.includes("sea") && ((l > 0.58 && Math.max(r, g, b) - Math.min(r, g, b) < 45) || (b >= r && l > 0.3));
+  return l > 0.72 || (b - r > 18 && l > 0.5);
 };
 for (let x = 0; x < width; x++) {
   let miss = 0;
@@ -45,13 +43,23 @@ for (let x = 0; x < width; x++) {
   }
 }
 
-// "sea": the open water sits behind the towers, so column scans stop at cranes
-// and at the horizon line. Blank every sky- or water-coloured pixel above the
-// rooftops instead. A glass tower can be the same colour as the water, so only
-// smooth areas count (water and haze are flat; a facade has a window grid).
-// Then close the thin gaps (the horizon) left between blanked areas.
+// "sea": open water sits behind the towers, so the column scan above stops at
+// cranes and at the horizon. Instead, blank every pixel above the rooftops
+// that is water- or haze-coloured AND smooth: a glass tower can match the
+// water's colour, but a facade has a window grid and water is flat. Then close
+// the thin gap the horizon leaves, and drop small specks left floating.
+// The numbers are tuned on the Barcelona photo; retune them for a new one.
 if (fades.includes("sea")) {
-  const { data: sharpLum } = await sharp(src).resize({ width: W }).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const ROOFLINE = 0.735; // rooftops start here (fraction of height)
+  const HORIZON_GAP = 20; // px: bridge unblanked gaps up to this tall, above mid-height
+  const MAX_VARIANCE = 28; // luminance variance below this is "smooth"
+  const MIN_ISLAND = 260; // px: detached ink areas smaller than this are specks
+  const isWater = (i) => {
+    const r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2];
+    const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return (l > 0.58 && Math.max(r, g, b) - Math.min(r, g, b) < 45) || (b >= r && l > 0.3);
+  };
+  const { data: sharpLum } = await sharp(src).resize({ width: W }).removeAlpha().greyscale().raw().toBuffer({ resolveWithObject: true });
   const R = 4; // texture window radius
   const sum = new Float64Array((width + 1) * (height + 1)), sq = new Float64Array((width + 1) * (height + 1));
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -64,18 +72,36 @@ if (fades.includes("sea")) {
     const n = (x1 - x0) * (y1 - y0), at = (xx, yy) => yy * (width + 1) + xx;
     const m = (sum[at(x1, y1)] - sum[at(x0, y1)] - sum[at(x1, y0)] + sum[at(x0, y0)]) / n;
     const v = (sq[at(x1, y1)] - sq[at(x0, y1)] - sq[at(x1, y0)] + sq[at(x0, y0)]) / n - m * m;
-    return v < 28;
+    return v < MAX_VARIANCE;
   };
-  const floor = Math.round(height * 0.735);
-  for (let y = 0; y < floor; y++) for (let x = 0; x < width; x++) if (isSky(y * width + x) && smooth(x, y)) sky[y * width + x] = 1;
-  const GAP = 20;
+  const floor = Math.round(height * ROOFLINE);
+  for (let y = 0; y < floor; y++) for (let x = 0; x < width; x++) if ((isSky(y * width + x) || isWater(y * width + x)) && smooth(x, y)) sky[y * width + x] = 1;
   for (let x = 0; x < width; x++) {
     let last = -1;
     for (let y = 0; y < Math.round(height * 0.5); y++) {
       if (!sky[y * width + x]) continue;
-      if (last >= 0 && y - last > 1 && y - last <= GAP) for (let k = last + 1; k < y; k++) sky[k * width + x] = 1;
+      if (last >= 0 && y - last > 1 && y - last <= HORIZON_GAP) for (let k = last + 1; k < y; k++) sky[k * width + x] = 1;
       last = y;
     }
+  }
+  // Specks: unblanked islands above the rooftops that touch nothing else.
+  const seen = new Uint8Array(width * floor);
+  const stack = [];
+  for (let start = 0; start < width * floor; start++) {
+    if (sky[start] || seen[start]) continue;
+    const island = [];
+    let grounded = false;
+    stack.push(start); seen[start] = 1;
+    while (stack.length) {
+      const i = stack.pop();
+      island.push(i);
+      const x = i % width, y = (i - x) / width;
+      if (y === floor - 1) grounded = true; // reaches the city below
+      for (const n of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, y > 0 ? i - width : -1, y < floor - 1 ? i + width : -1]) {
+        if (n >= 0 && !sky[n] && !seen[n]) { seen[n] = 1; stack.push(n); }
+      }
+    }
+    if (!grounded && island.length < MIN_ISLAND) for (const i of island) sky[i] = 1;
   }
 }
 

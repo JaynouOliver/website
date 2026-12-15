@@ -27,10 +27,10 @@ for (let y = 0; y < H; y++) {
   for (let x = 0; x < lw; x++) put(x, y, data[y * SW + LEFT[0] + x]);
   for (let x = 0; x < rw; x++) put(W - rw + x, y, data[y * SW + RIGHT[0] + x]);
 }
-// Middle: low-rise stretches from both ends of the source, alternated and
-// mirrored so no building repeats side by side.
+// Middle: two low stretches of the source (left of the tower, and between the
+// landmarks), each used once as-is and once mirrored.
 const midStart = lw - 60, midEnd = W - rw + 60;
-const BASES = [[0, 400], [760, 1130], [120, 480], [800, 1100]];
+const BASES = [[0, 400], [760, 1130], [760, 1130], [0, 400]];
 let x = midStart, b = 0;
 while (x < midEnd) {
   const [a, z] = BASES[b % BASES.length];
