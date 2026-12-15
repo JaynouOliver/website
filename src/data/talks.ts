@@ -31,6 +31,22 @@ export const home = { city: "Kolkata", flag: "in", lat: 22.57, lon: 88.36 };
 
 export const talks: Talk[] = [
   {
+    id: "agentics-day-eu-2027",
+    event: "Agentics Day: MCP + Agents",
+    city: "Barcelona",
+    country: "Spain",
+    flag: "es",
+    lat: 41.39,
+    lon: 2.17,
+    date: "Mar 15, 2027",
+    roles: ["Speaker"],
+    status: "upcoming",
+    about: "A CNCF-hosted co-located event of KubeCon + CloudNativeCon Europe 2027, dedicated to the Model Context Protocol and AI agents.",
+    body: ["I'm speaking here in March. The session details go up once the schedule is published."],
+    photos: [],
+    links: [{ label: "Event page", href: "https://events.linuxfoundation.org/kubecon-cloudnativecon-europe/co-located-events/agentics-day-mcp-agents/" }],
+  },
+  {
     id: "pytorch-day-japan-2026",
     event: "PyTorch Day Japan",
     city: "Tokyo",

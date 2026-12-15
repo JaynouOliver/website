@@ -34,15 +34,15 @@ export default function Page() {
         photoAlt={DATA.heroImageAlt}
       />
       <div className="pf-skyline">
-        <div className="pf-skyline-art" role="img" aria-label="Ink illustration of the Pudong skyline in Shanghai" />
+        <div className="pf-skyline-art" role="img" aria-label="Ink illustration of the Barcelona skyline: Torre Glòries and the Sagrada Família" />
         <p className="pf-skyline-note">
-          <span>Shanghai, where I last spoke.</span> Home, Kolkata, is at the bottom of the page.{" "}
+          <span>Barcelona, where I speak next.</span> Home, Kolkata, is at the bottom of the page.{" "}
           <span className="pf-skyline-credit">
             From a photo by{" "}
-            <a href="https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_panorama.jpg" target="_blank" rel="noopener">
-              King of Hearts
+            <a href="https://commons.wikimedia.org/wiki/File:Torre_AgBar_y_Sagrada_Familia.jpg" target="_blank" rel="noopener">
+              José Porras
             </a>
-            , CC BY-SA 4.0
+            , CC BY 3.0
           </span>
         </p>
       </div>

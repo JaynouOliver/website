@@ -1,19 +1,20 @@
 // Builds the wide desktop header skyline (public/header-ink-wide.png) from an
 // ink mask made by build-footer-art.mjs (fade "bottom", no side fade):
 //   node scripts/build-header-wide.mjs <ink.png> [out]
-// The Oriental Pearl Tower cluster goes to the left edge, the Shanghai Tower
-// cluster to the right edge, and the low skyline base fills the middle, so the
-// towers frame the hero and the middle stays low behind the text.
+// One landmark cluster goes to the left edge, the other to the right edge, and
+// low rooftops fill the middle, so the towers frame the hero and the middle
+// stays low behind the text. The column ranges below are for the current art
+// (Barcelona: Torre Glories left, Sagrada Familia right); change them with the photo.
 import sharp from "sharp";
 
 const [src, out = "public/header-ink-wide.png"] = process.argv.slice(2);
 const { data, info } = await sharp(src).extractChannel(3).raw().toBuffer({ resolveWithObject: true });
 const { width: SW, height: H } = info;
 
-const LEFT = [330, 900]; // source columns: Oriental Pearl Tower and neighbours
-const RIGHT = [900, 1650]; // source columns: World Financial Center to Shanghai Tower
+const LEFT = [520, 1100]; // source columns: Torre Glories and neighbours
+const RIGHT = [1250, 1920]; // source columns: Sagrada Familia
 const W = 2400;
-const MID_TOP = Math.round(H * 0.45); // only low-rise buildings in the middle
+const MID_TOP = Math.round(H * 0.55); // only low rooftops in the middle
 const out_ = new Uint8Array(W * H);
 const put = (x, y, v) => {
   if (x < 0 || x >= W) return;
@@ -29,7 +30,7 @@ for (let y = 0; y < H; y++) {
 // Middle: low-rise stretches from both ends of the source, alternated and
 // mirrored so no building repeats side by side.
 const midStart = lw - 60, midEnd = W - rw + 60;
-const BASES = [[0, 200], [1650, 1920], [100, 200], [1720, 1880]];
+const BASES = [[0, 400], [760, 1130], [120, 480], [800, 1100]];
 let x = midStart, b = 0;
 while (x < midEnd) {
   const [a, z] = BASES[b % BASES.length];
